@@ -117,14 +117,26 @@ function showPatterns(groups){if($('cohort').value==='51'){const ls=unique(group
 function table(ls){let ds=[...days];let n=Math.max(11,...ls.flatMap(r=>r[4]));let lanes=ds.map(d=>{let a=[];for(let r of ls.filter(r=>r[3]===d).sort((x,y)=>x[4][0]-y[4][0])){let l=a.find(l=>!l.some(x=>clash(x,r)));if(!l){l=[];a.push(l)}l.push(r)}return a.length?a:[[]]});let h='<div class="scroll"><table><thead><tr><th>Tiết</th>'+ds.map((d,i)=>`<th colspan="${lanes[i].length}">${dayName(d)}</th>`).join('')+'</tr></thead><tbody>';for(let p=1;p<=n;p++){h+=`<tr class="${p===6?'afternoon':''}"><td>${p}</td>`;for(let ls2 of lanes)for(let [j,l] of ls2.entries()){let r=l.find(x=>x[4].includes(p));let border=j===ls2.length-1?'border-right:3px solid #8195ab':'border-right:1px solid #c5d1df';if(!r)h+=`<td style="${border}"></td>`;else if(!r[4].includes(p-1)){let span=1;while(r[4].includes(p+span))span++;let color='';let hue=(codes().indexOf(r[0])*137.5+210)%360;h+=`<td rowspan="${span}" style="${border};background:hsl(${hue} 65% 91%);color:hsl(${hue} 55% 25%)" class="lesson" ${mode==='overview'?`title="${esc(`${r[0]} – ${r[1]}\nNhóm ${r[2]}\n${dayName(r[3])} · Tiết ${r[4].join(', ')}\nPhòng: ${r[5]}`)}"`: ''}><div class="lesson-content"><strong class="lesson-heading"><span class="lesson-code">${esc(r[0])}</span><span class="lesson-separator"> · </span><span class="lesson-group">N${esc(r[2])}</span></strong><span class="course-name">${esc(r[1])}</span><span class="room">${esc(r[5])}</span></div></td>`}}h+='</tr>'}return h+'</tbody></table></div>'}
 function fitLessons(){
  document.querySelectorAll('.lesson-content').forEach(box=>{
-  const name=box.querySelector('.course-name');if(!name)return;
+  const name=box.querySelector('.course-name');if(!name||!box.clientWidth||!box.clientHeight)return;
   name.classList.remove('single-line');name.style.fontSize='';name.style.transform='';
   const fixed=[...box.children].filter(x=>x!==name);
-  if(box.scrollHeight>box.clientHeight+1 || name.scrollWidth>box.clientWidth+1){
-   name.classList.add('single-line');let size=11;name.style.fontSize=size+'px';
-   while((name.scrollWidth>box.clientWidth || name.offsetHeight+fixed.reduce((sum,x)=>sum+x.offsetHeight,0)>box.clientHeight)&&size>5){size-=0.25;name.style.fontSize=size+'px';}
-   if(name.scrollWidth>box.clientWidth && name.scrollWidth>0)name.style.transform=`scaleX(${box.clientWidth/name.scrollWidth})`;
+  const availableHeight=box.clientHeight-fixed.reduce((sum,x)=>sum+x.getBoundingClientRect().height,0);
+  const fitsHeight=()=>name.getBoundingClientRect().height<=availableHeight+0.5;
+  const fitsWidth=()=>name.scrollWidth<=box.clientWidth;
+  if(fitsHeight()&&fitsWidth())return;
+  // Prefer a readable two-line title; keep the largest size that fits.
+  const atMostTwoLines=()=>name.getBoundingClientRect().height<=2*parseFloat(getComputedStyle(name).lineHeight)+0.5;
+  for(let size=11;size>=5;size-=0.25){
+   name.style.fontSize=size+'px';
+   if(atMostTwoLines()&&fitsHeight()&&fitsWidth())return;
   }
+  // If two lines cannot fit, fall back to a single line.
+  name.classList.add('single-line');
+  for(let size=11;size>=5;size-=0.25){
+   name.style.fontSize=size+'px';
+   if(fitsHeight()&&fitsWidth())return;
+  }
+  if(name.scrollWidth>box.clientWidth&&name.scrollWidth>0)name.style.transform='scaleX('+box.clientWidth/name.scrollWidth+')';
  });
 }
 function updatePageSize(){

@@ -97,7 +97,7 @@ main{max-width:1440px;padding:20px 24px}h1{font-size:25px}.workspace{display:gri
 
 .overview-table .course-name{width:100%;max-width:100%;word-break:normal;overflow-wrap:anywhere}
 .overview-table .course-name.single-line{width:max-content;max-width:none}
-@media print{.overview-table{min-width:0!important}}
+@media print{.overview-table{width:100%!important;min-width:0!important}.overview-table col{width:auto!important}.overview-table .period-col{width:44px!important}}
 
 .lesson-heading .lesson-code,.lesson-heading .lesson-group{white-space:nowrap;transform-origin:center}
 .lesson-heading.is-stacked .lesson-code,.lesson-heading.is-stacked .lesson-group{width:max-content;max-width:none;margin-inline:auto;position:relative;left:50%;margin-left:0;margin-right:0;translate:-50% 0}
@@ -129,8 +129,35 @@ function refreshGroups(){
 function dateRange(ws){let dates=ws.map(w=>{let d=new Date(Date.UTC(2026,11,28+(Number(w)-1)*7));return d.toLocaleDateString('vi-VN',{timeZone:'UTC'})});return dates.join(', ')}
 function patterns(groups){let map=new Map;for(let [w] of weeks()){let ls=unique(groups.flatMap(g=>g.byWeek[w]||[])).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));if(!ls.length)continue;let key=JSON.stringify(ls);if(!map.has(key))map.set(key,{ls,ws:[]});map.get(key).ws.push(w)}return [...map.values()]}
 function showPatterns(groups){if($('cohort').value==='51'){const ls=unique(groups.flatMap(g=>Object.values(g.byWeek).flat()));return ls.length?table(ls):''}let ps=patterns(groups);return ps.map((p,i)=>(ps.length>1?`<p class="pattern">${$('cohort').value==='51'?'':`Lịch ${i+1} · `}Các ngày bắt đầu áp dụng: ${esc(dateRange(p.ws))}</p>`:'')+table(p.ls)).join('')}
-function table(ls){let ds=[...days];let n=Math.max(11,...ls.flatMap(r=>r[4]));let lanes=ds.map(d=>{let a=[];for(let r of ls.filter(r=>r[3]===d).sort((x,y)=>x[4][0]-y[4][0])){let l=a.find(l=>!l.some(x=>clash(x,r)));if(!l){l=[];a.push(l)}l.push(r)}return a.length?a:[[]]});const overviewTable=mode==='overview';const laneCount=lanes.reduce((sum,l)=>sum+l.length,0);let h='<div class="scroll"><table'+(overviewTable?' class="overview-table" style="min-width:'+ (44+laneCount*84)+'px"':'')+'><thead><tr><th>Tiết</th>'+ds.map((d,i)=>`<th colspan="${lanes[i].length}">${dayName(d)}</th>`).join('')+'</tr></thead><tbody>';for(let p=1;p<=n;p++){h+=`<tr class="${p===6?'afternoon':''}"><td>${p}</td>`;for(let ls2 of lanes)for(let [j,l] of ls2.entries()){let r=l.find(x=>x[4].includes(p));let border=j===ls2.length-1?'border-right:3px solid #8195ab':'border-right:1px solid #c5d1df';if(!r)h+=`<td style="${border}"></td>`;else if(!r[4].includes(p-1)){let span=1;while(r[4].includes(p+span))span++;let color='';let hue=(codes().indexOf(r[0])*137.5+210)%360;h+=`<td rowspan="${span}" style="${border};background:hsl(${hue} 65% 91%);color:hsl(${hue} 55% 25%)" class="lesson" ${mode==='overview'?`title="${esc(`${r[0]} – ${r[1]}\nNhóm ${r[2]}\n${dayName(r[3])} · Tiết ${r[4].join(', ')}\nPhòng: ${r[5]}`)}"`: ''}><div class="lesson-content"><strong class="lesson-heading"><span class="lesson-code">${esc(r[0])}</span><span class="lesson-separator"> · </span><span class="lesson-group">N${esc(r[2])}</span></strong><span class="course-name">${esc(r[1])}</span><span class="room">${esc(r[5])}</span></div></td>`}}h+='</tr>'}return h+'</tbody></table></div>'}
+function table(ls){let ds=[...days];let n=Math.max(11,...ls.flatMap(r=>r[4]));let lanes=ds.map(d=>{let a=[];for(let r of ls.filter(r=>r[3]===d).sort((x,y)=>x[4][0]-y[4][0])){let l=a.find(l=>!l.some(x=>clash(x,r)));if(!l){l=[];a.push(l)}l.push(r)}return a.length?a:[[]]});const overviewTable=mode==='overview';const laneCount=lanes.reduce((sum,l)=>sum+l.length,0);let h='<div class="scroll"><table'+(overviewTable?' class="overview-table" data-lane-count="'+laneCount+'"':'')+'>'+(overviewTable?'<colgroup><col class="period-col">'+ '<col class="lane-col">'.repeat(laneCount)+'</colgroup>':'')+'<thead><tr><th>Tiết</th>'+ds.map((d,i)=>`<th colspan="${lanes[i].length}">${dayName(d)}</th>`).join('')+'</tr></thead><tbody>';for(let p=1;p<=n;p++){h+=`<tr class="${p===6?'afternoon':''}"><td>${p}</td>`;for(let ls2 of lanes)for(let [j,l] of ls2.entries()){let r=l.find(x=>x[4].includes(p));let border=j===ls2.length-1?'border-right:3px solid #8195ab':'border-right:1px solid #c5d1df';if(!r)h+=`<td style="${border}"></td>`;else if(!r[4].includes(p-1)){let span=1;while(r[4].includes(p+span))span++;let color='';let hue=(codes().indexOf(r[0])*137.5+210)%360;h+=`<td rowspan="${span}" style="${border};background:hsl(${hue} 65% 91%);color:hsl(${hue} 55% 25%)" class="lesson" ${mode==='overview'?`title="${esc(`${r[0]} – ${r[1]}\nNhóm ${r[2]}\n${dayName(r[3])} · Tiết ${r[4].join(', ')}\nPhòng: ${r[5]}`)}"`: ''}><div class="lesson-content"><strong class="lesson-heading"><span class="lesson-code">${esc(r[0])}</span><span class="lesson-separator"> · </span><span class="lesson-group">N${esc(r[2])}</span></strong><span class="course-name">${esc(r[1])}</span><span class="room">${esc(r[5])}</span></div></td>`}}h+='</tr>'}return h+'</tbody></table></div>'}
+function syncOverviewWidths(){
+ // Measure the existing six-day Xep lich table layout, without modifying that mode.
+ const cache=new Map();
+ document.querySelectorAll('.overview-table').forEach(table=>{
+  const scroll=table.closest('.scroll');if(!scroll||!scroll.clientWidth)return;
+  const containerWidth=scroll.clientWidth;
+  let standard=cache.get(containerWidth);
+  if(!standard){
+   const probe=document.createElement('table');
+   probe.setAttribute('aria-hidden','true');
+   probe.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:'+containerWidth+'px;';
+   probe.innerHTML='<thead><tr><th>Tiết</th>'+days.map(d=>'<th>'+dayName(d)+'</th>').join('')+'</tr></thead><tbody><tr><td>1</td>'+days.map(()=>'<td></td>').join('')+'</tr></tbody>';
+   scroll.appendChild(probe);
+   const cells=[...probe.tHead.rows[0].cells],total=probe.getBoundingClientRect().width;
+   const period=cells[0].getBoundingClientRect().width;
+   const lane=cells.slice(1).reduce((sum,cell)=>sum+cell.getBoundingClientRect().width,0)/days.length;
+   standard={period,lane,border:total-period-lane*days.length};
+   probe.remove();cache.set(containerWidth,standard);
+  }
+  const count=Number(table.dataset.laneCount);
+  const width=standard.period+standard.lane*count+standard.border;
+  table.style.width=width+'px';table.style.minWidth=width+'px';
+  table.querySelector('.period-col').style.width=standard.period+'px';
+  table.querySelectorAll('.lane-col').forEach(col=>col.style.width=standard.lane+'px');
+ });
+}
 function fitLessons(){
+ syncOverviewWidths();
  const groups=new Map();
  const mobile=window.matchMedia('screen and (max-width:800px)').matches;
  const sizes=Array.from({length:33},(_,i)=>11-i*.25);

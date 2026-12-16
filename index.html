@@ -148,10 +148,11 @@ function syncOverviewWidths(){
    probe.remove();cache.set(containerWidth,standard);
   }
   const count=Number(table.dataset.laneCount);
-  const width=standard.period+standard.lane*count+standard.border;
+  const laneWidth=standard.lane*2/3;
+  const width=standard.period+laneWidth*count+standard.border;
   table.style.width=width+'px';table.style.minWidth=width+'px';
   table.querySelector('.period-col').style.width=standard.period+'px';
-  table.querySelectorAll('.lane-col').forEach(col=>col.style.width=standard.lane+'px');
+  table.querySelectorAll('.lane-col').forEach(col=>col.style.width=laneWidth+'px');
  });
 }
 function fitLessons(){

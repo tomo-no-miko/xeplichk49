@@ -1,0 +1,50 @@
+name: Publish timetable and dev preview
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: timetable-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout official version
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: official
+          persist-credentials: false
+      - name: Checkout preview version
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: preview
+          persist-credentials: false
+      - name: Prepare independent site directories
+        run: |
+          mkdir -p site/dev
+          cp official/index.html site/
+          cp -R official/data site/data
+          cp preview/index.html site/dev/
+          cp -R preview/data site/dev/data
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy official version and preview
+        id: deployment
+        uses: actions/deploy-pages@v4

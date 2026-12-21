@@ -10,9 +10,9 @@ Website đọc các file JSON trong thư mục này. Mã nguồn giao diện và
    ```json
    {"id":"2027-2028-HK1","academicYear":"2027–2028","semester":1,"file":"2027-2028-HK1.json"}
    ```
-   ID phải duy nhất; file là tên file JSON cùng thư mục. Website tự chọn học kỳ mới nhất theo năm học và số học kỳ (1, 2, hoặc 3). Ví dụ này chưa phải dữ liệu thật.
-4. Kiểm thử trên https://dev--xeplichk49.netlify.app/ (chọn học kỳ, khóa, Xếp lịch, Toàn bộ lịch, bộ lọc ngày/buổi, ngày bắt đầu áp dụng, điện thoại).
-5. Khi được xác nhận, merge dev vào main để Netlify triển khai chính thức.
+   ID phải duy nhất; file là tên file JSON cùng thư mục. Đặt trường `currentSemester` ở đầu `semesters.json` thành ID học kỳ muốn hiển thị. Website chỉ tải học kỳ đó, không có bộ chọn học kỳ. Giữ học kỳ cũ trong kho mã nguồn để lưu trữ. Ví dụ này chưa phải dữ liệu thật.
+4. Kiểm thử trên bản dev (khóa, Xếp lịch, Toàn bộ lịch, bộ lọc ngày/buổi, ngày bắt đầu áp dụng, điện thoại).
+5. Khi được xác nhận, merge dev vào main để triển khai chính thức. Netlify hiện vẫn hoạt động; có thể thay thế bằng GitHub Pages (Settings → Pages → Deploy from a branch → main / root), nếu gói GitHub hỗ trợ Pages cho repository. Không đổi repository sang public nếu chưa được chủ sở hữu đồng ý. Lưu ý các file lịch cũ được lưu trên repository; nếu xuất bản toàn bộ thư mục qua Pages thì chúng cũng có thể truy cập trực tiếp qua URL dù không hiện trên giao diện.
 
 Để sửa lịch của một học kỳ đã có, chỉ cần cập nhật file JSON tương ứng. Không thêm mục trùng vào danh mục.
 
@@ -39,4 +39,4 @@ Ví dụ minh họa, không phải lịch thật. Các trường:
 - `mergeWeekPatternsFor`: danh sách khóa cần gộp các mẫu lịch tuần thành một bảng như K51 của HK2 2026–2027. Chỉ dùng khi có yêu cầu cụ thể; mặc định để `[]`.
 - Không đưa môn chung không thuộc phạm vi trang vào dữ liệu; đối chiếu các ngoại lệ của từng học kỳ trước khi đưa lên dev.
 
-Hiện chưa có công cụ import Excel trực tiếp trên website; file Excel cần được chuyển đổi thành JSON trước. Không mở index.html trực tiếp bằng file:// sau khi tách dữ liệu: dùng Netlify hoặc máy chủ HTTP cục bộ.
+Hiện chưa có công cụ import Excel trực tiếp trên website; file Excel cần được chuyển đổi thành JSON trước. Không mở index.html trực tiếp bằng file:// sau khi tách dữ liệu: dùng GitHub Pages, Netlify hoặc máy chủ HTTP cục bộ.

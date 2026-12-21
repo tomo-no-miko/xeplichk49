@@ -39,7 +39,10 @@
 - Dữ liệu từng học kỳ nằm trong file JSON riêng thuộc thư mục data/. Đọc cấu trúc dữ liệu hiện có và data/README.md trước khi cập nhật.
 - Website chỉ hiển thị học kỳ hiện tại, không có bộ chọn học kỳ.
 - Khi người dùng cung cấp file Excel lịch học của học kỳ mới, chuyển đổi và kiểm tra dữ liệu theo cấu trúc hiện có; cập nhật học kỳ hiện tại trên dev để kiểm thử trước khi deploy main.
-- Không ghi đè dữ liệu học kỳ cũ nếu không được yêu cầu. Kiểm tra tính chính xác của dữ liệu tuần, lớp, mã học phần, tên học phần, ngày, tiết và phòng học so với nguồn.
+- Kiểm tra tính chính xác của dữ liệu tuần, lớp, mã học phần, tên học phần, ngày, tiết và phòng học so với nguồn trước khi thay thế dữ liệu.
+- Khi chuyển sang học kỳ mới, mặc định thay thế toàn bộ dữ liệu thời khóa biểu cũ bằng dữ liệu mới: cập nhật data/semesters.json (currentSemester và danh sách semesters chỉ còn học kỳ mới), xóa các file JSON dữ liệu thời khóa biểu của học kỳ cũ khỏi phiên bản hiện hành sau khi đã kiểm tra dữ liệu mới. Không xóa các file cấu hình, tài liệu hoặc dữ liệu không thuộc học kỳ cũ.
+- Thực hiện việc thay thế và xóa dữ liệu học kỳ cũ trên dev trước; kiểm tra học kỳ, năm học, các khóa, tuần học và chức năng xếp lịch. Chỉ hợp nhất sang main khi người dùng yêu cầu deploy chính thức.
+- Không lưu đồng thời nhiều học kỳ trong phiên bản đang sử dụng, trừ khi người dùng yêu cầu khác. Giữ nguyên lịch sử commit Git để có thể tra cứu hoặc khôi phục dữ liệu cũ; không viết lại lịch sử Git để xóa vĩnh viễn dữ liệu.
 - Repository là Public; không đưa thông tin cá nhân nhạy cảm, mật khẩu, token hoặc bí mật vào mã nguồn hay lịch sử commit.
 
 ## 5. Yêu cầu làm việc
